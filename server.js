@@ -1,12 +1,57 @@
 
 const express = require("express");
 const path = require("path");
+const fs = require("fs/promises");
+const crypto = require("crypto");
 const pool = require("./db");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: "32kb" }));
+// Admin access is mandatory for the hosted demo. No secret is committed.
+function requireAdmin(req, res, next) {
+    const expected = process.env.ADMIN_PASSWORD;
+    if (!expected) return res.status(503).json({ error: "Admin access is not configured" });
+    const credentials = req.get("authorization") || "";
+    const provided = credentials.startsWith("Basic ")
+        ? Buffer.from(credentials.slice(6), "base64").toString("utf8") : "";
+    const hash = value => crypto.createHash("sha256").update(value).digest();
+    if (!crypto.timingSafeEqual(hash(provided), hash("admin:" + expected))) {
+        res.set("WWW-Authenticate", 'Basic realm="Damdi As Admin"');
+        return res.status(401).send("Admin login required");
+    }
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+        if (req.get("sec-fetch-site") === "cross-site") {
+            return res.status(403).json({ error: "Cross-site requests blocked" });
+        }
+        const origin = req.get("origin");
+        if (origin) {
+            try {
+                if (new URL(origin).host !== req.get("host")) {
+                    return res.status(403).json({ error: "Origin not allowed" });
+                }
+            } catch {
+                return res.status(403).json({ error: "Invalid origin" });
+            }
+        }
+    }
+    res.set("Cache-Control", "no-store");
+    next();
+}
+
+app.get("/admin.html", requireAdmin, (req, res) => {
+    res.sendFile(path.join(__dirname, "private", "admin.html"));
+});
+app.get("/healthz", async (req, res) => {
+    try {
+        await pool.query("SELECT 1");
+        res.sendStatus(200);
+    } catch {
+        res.sendStatus(503);
+    }
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
 // GET all recipes
@@ -133,7 +178,7 @@ app.post("/api/submissions", async (req, res) => {
 });
 
 // GET — барлық ұсынылған рецепттерді алу
-app.get("/api/submissions", async (req, res) => {
+app.get("/api/submissions", requireAdmin, async (req, res) => {
     try {
         const result = await pool.query(
             "SELECT * FROM submissions ORDER BY id DESC"
@@ -152,7 +197,7 @@ app.get("/api/submissions", async (req, res) => {
 
 
 // POST — жаңа рецепт қосу
-app.post("/api/recipes", async (req, res) => {
+app.post("/api/recipes", requireAdmin, async (req, res) => {
     const {
         name, category, time, level, image, text, link = ""
     } = req.body || {};
@@ -238,7 +283,7 @@ app.post("/api/recipes", async (req, res) => {
 });
 
 // DELETE — рецептті өшіру
-app.delete("/api/recipes/:id", async (req, res) => {
+app.delete("/api/recipes/:id", requireAdmin, async (req, res) => {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
@@ -270,6 +315,34 @@ app.delete("/api/recipes/:id", async (req, res) => {
 });
 
 
-app.listen(PORT, () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
+// Қате өңдеуші: бұзылған JSON және күтпеген қателер де JSON түрінде қайтады
+app.use(function (err, req, res, next) {
+    console.error(err);
+    res.status(err.status || 500).json({
+        error: err.status === 400 ? "Бұзылған JSON деректері." : "Серверде қате болды."
+    });
+});
+
+async function start() {
+    const client = await pool.connect();
+    try {
+        await client.query("BEGIN");
+        await client.query("SELECT pg_advisory_xact_lock(204019)");
+        const before = await client.query("SELECT to_regclass('public.recipes') AS table_name");
+        await client.query(await fs.readFile(path.join(__dirname, "database", "schema.sql"), "utf8"));
+        if (!before.rows[0].table_name) {
+            await client.query(await fs.readFile(path.join(__dirname, "database", "seed.sql"), "utf8"));
+        }
+        await client.query("COMMIT");
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+    app.listen(PORT, "0.0.0.0", () => console.log("Server started on port " + PORT));
+}
+start().catch(error => {
+    console.error("Database initialization failed:", error.message);
+    process.exit(1);
 });

@@ -47,6 +47,8 @@ a Node.js Express backend.
     ├── database/
     │   ├── schema.sql
     │   └── seed.sql
+    ├── docs/
+    │   └── presentation.pdf
     ├── public/
     │   ├── css/
     │   │   ├── styles.css
@@ -65,7 +67,6 @@ a Node.js Express backend.
     │   └── admin.html
     ├── db.js
     ├── server.js
-    ├── .env
     ├── .env.example
     ├── .gitignore
     ├── package.json
@@ -145,7 +146,7 @@ Execute database/seed.sql once to insert 10 recipes.
 
 ### 5. Configure environment variables
 
-Create a .env file using .env.example.
+Copy .env.example to a new file named .env (the .env file is in .gitignore and is never uploaded to GitHub).
 
     DB_HOST=localhost
     DB_PORT=5432
@@ -158,7 +159,7 @@ Replace your_password with your PostgreSQL password.
 
 ### 6. Start the server
 
-    node server.js
+    npm start
 
 ### 7. Open the website
 
@@ -167,6 +168,9 @@ http://localhost:3000
 ## Admin Panel
 
 http://localhost:3000/admin.html
+
+The admin page is not linked in the public menu; open it by this address.
+A login is not required.
 
 The administrator can:
 
@@ -193,40 +197,37 @@ The administrator can:
 - Favourites are stored in browser localStorage.
 - Recipe images depend on external image URLs.
 
-## Team Members
+## Team and Who Did What
 
-1. Балсезім
-2. Қарақат
-3. Аңсаған
-4. Алина
-5. Жанару
+| # | Member | Role | Responsibility |
+|---|---|---|---|
+| 1 | Балсезім | Backend Developer | Node.js, Express, REST API endpoints, server-side validation and error handling |
+| 2 | Қарақат | Database Developer | PostgreSQL, database schema, seed data and SQL queries |
+| 3 | Аңсаған | Frontend Developer | Fetch API, dynamic recipe cards, search, filtering, sorting and favourites |
+| 4 | Алина | UI/UX Developer | HTML, CSS, responsive design, dark mode and footer improvements |
+| 5 | Жанару | Admin Panel and Testing | Admin panel, recipe submission form, functional testing and documentation |
 
-## Midterm Feedback and Improvements
+## Fixes (Part 1 — Midterm 1 and Midterm 2 feedback)
 
-No specific corrective feedback was provided by
-the instructor during the Midterm assessments.
+| Feedback (what was wrong) | What we changed | File(s) |
+|---|---|---|
+| No mistakes in the Midterm feedback | — | — |
 
-However, our team independently identified areas
-for improvement and implemented the following
-changes for the Final Assessment.
+## What We Added for the Final Assessment
 
-| Previous Version | Improvement | Status |
-| Static recipe data | Connected recipes to PostgreSQL | Completed |
-| No backend server | Implemented Node.js and Express | Completed |
-| No REST API | Implemented five API endpoints | Completed |
-| Recipe form without database storage | Connected the form to PostgreSQL | Completed |
-| Client-side validation only | Added server-side validation | Completed |
-| No recipe management system | Created an admin panel | Completed |
-| No database error handling | Added try/catch and HTTP status codes | Completed |
-| Dark mode table contrast issue | Improved table background and text colors | Updated |
-| Long mobile footer | Redesigned the footer using CSS Grid | Updated |
-| No loading indicators | Added loading and error messages | Completed |
-| No database configuration | Added .env and .env.example | Completed |
+| Before (Midterm 2) | Final version |
+|---|---|
+| Static recipe data in `data.js` | Recipes are loaded from PostgreSQL with `fetch("/api/recipes")` |
+| No backend server | Node.js + Express server, also serves the `public/` folder |
+| No REST API | Five JSON routes with correct status codes |
+| Form without storage | Form is checked in the browser, then saved to PostgreSQL via `POST /api/submissions` |
+| Browser validation only | Server-side validation (400 + error message) |
+| No recipe management | Admin page: list of submissions, add recipe, delete recipe |
+| No error handling | `try/catch`, `console.error`, 500 JSON message, "Loading…" and error messages in the browser |
+| No database settings | `.env` (not on GitHub) and `.env.example` |
 
 ## Conclusion
 
 Damdi As demonstrates the integration of frontend,
 backend and database technologies in a functional
 full-stack web application.
-
-## Year -2026
