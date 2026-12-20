@@ -230,3 +230,7 @@ backend and database technologies in a functional
 full-stack web application.
 
 ## Year -2026
+
+## Final presentation
+
+[Damdi_As_Final_Defense.pptx](docs/Damdi_As_Final_Defense.pptx)
