@@ -48,7 +48,7 @@ a Node.js Express backend.
     │   ├── schema.sql
     │   └── seed.sql
     ├── docs/
-    │   └── presentation.pdf
+    │   └── Damdi_As_Final_Defense.pptx
     ├── public/
     │   ├── css/
     │   │   ├── styles.css
@@ -231,3 +231,7 @@ The administrator can:
 Damdi As demonstrates the integration of frontend,
 backend and database technologies in a functional
 full-stack web application.
+
+## Final presentation
+
+[Damdi_As_Final_Defense.pptx](docs/Damdi_As_Final_Defense.pptx)
