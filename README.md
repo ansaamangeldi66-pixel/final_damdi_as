@@ -233,4 +233,6 @@ full-stack web application.
 
 ## Final presentation
 
-[Damdi_As_Final_Defense.pptx](docs/Damdi_As_Final_Defense.pptx)
+[presentation.pdf](docs/presentation.pdf) — six slides for the final assessment.
+
+[Damdi_As_Final_Defense.pptx](docs/Damdi_As_Final_Defense.pptx) — editable PowerPoint version (six slides).
